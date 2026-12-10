@@ -2,10 +2,12 @@ using System;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using EFT;
 using HarmonyLib;
 using UnityEngine;
+using KeyboardShortcut = BepInEx.Unity.IL2CPP.Configuration.KeyboardShortcut;
 
 namespace RaidArmorRepair
 {
@@ -20,8 +22,8 @@ namespace RaidArmorRepair
         Allow,
     }
 
-    [BepInPlugin("com.pineapplelover.raidarmorrepair", "레이드 방어구 수리 (Raid Armor Repair)", "1.9.0")]
-    public class Plugin : BaseUnityPlugin
+    [BepInPlugin("com.pineapplelover.raidarmorrepair", "레이드 방어구 수리 (Raid Armor Repair)", "2.0.0")]
+    public class Plugin : BasePlugin
     {
         /// <summary>The objectives panel needs a GamePlayerOwner. It is not always up the
         /// moment the raid starts, so it is retried a few times before giving up — repairs
@@ -29,7 +31,7 @@ namespace RaidArmorRepair
         private const float OwnerRetryInterval = 1f;
         private const int OwnerRetryMax = 15;
 
-        public static ManualLogSource Log;
+        public static new ManualLogSource Log;
 
         public static ConfigEntry<KeyboardShortcut> RepairKey;
         public static ConfigEntry<float> RepairPercentPerUse;
@@ -72,7 +74,7 @@ namespace RaidArmorRepair
 
         /// <summary>The PlantAction we installed, so we only ever end our own Plant state and
         /// never a vanilla one (generator repair, quest item placing).</summary>
-        private Action<bool> _motionCallback;
+        private Il2CppSystem.Action<bool> _motionCallback;
         private Player _motionPlayer;
 
         /// <summary>
@@ -107,9 +109,9 @@ namespace RaidArmorRepair
         private float _ownerRetryTimer;
         private int _ownerRetryCount;
 
-        private void Awake()
+        public override void Load()
         {
-            Log = Logger;
+            Log = base.Log;
 
             // The .cfg section/key names stay English so values saved by earlier versions are
             // kept; only what F12 shows (category, name, description, order) is Korean.
@@ -206,6 +208,7 @@ namespace RaidArmorRepair
             Log.LogInfo("Raid Armor Repair loaded.");
 
             new Harmony("com.pineapplelover.raidarmorrepair").PatchAll();
+            PluginRunner.Start(this, update: Update);
         }
 
         private ConfigEntry<T> Bind<T>(string category, int order, string section, string key, T defaultValue,
@@ -327,7 +330,7 @@ namespace RaidArmorRepair
         {
             try
             {
-                return player.MovementContext?.CurrentState is IdlePlayerState;
+                return Il2.Is<IdlePlayerState>(player.MovementContext?.CurrentState);
             }
             catch (Exception ex)
             {
@@ -358,7 +361,8 @@ namespace RaidArmorRepair
                 }
 
                 bool multitool = RepairMotion.Value != MotionCrouch;
-                Action<bool> callback = _ => { };
+                // One native delegate, kept: every conversion makes a new one, and ExitMotion compares against it.
+                Il2CppSystem.Action<bool> callback = new Action<bool>(_ => { });
                 player.CurrentManagedState.Plant(true, multitool, MotionPlantTime, callback);
 
                 if (IsInPlantState(player))
@@ -434,7 +438,7 @@ namespace RaidArmorRepair
                              && _motionPlayer.HealthController.IsAlive;
                 MovementContext movement = alive ? _motionPlayer.MovementContext : null;
                 if (movement != null && movement.CurrentState == movement.PlantState
-                    && ReferenceEquals(movement.PlantAction, _motionCallback))
+                    && Il2.Same(movement.PlantAction, _motionCallback))
                 {
                     movement.PlantAction = null;
                     movement.ExitOverridenState();
@@ -742,16 +746,16 @@ namespace RaidArmorRepair
 
             try
             {
-                GamePlayerOwner anywhere = FindObjectOfType<GamePlayerOwner>();
+                GamePlayerOwner anywhere = UnityEngine.Object.FindFirstObjectByType<GamePlayerOwner>();
                 if (anywhere != null)
                 {
-                    Log.LogInfo("[RaidArmorRepair] GamePlayerOwner: FindObjectOfType으로 발견");
+                    Log.LogInfo("[RaidArmorRepair] GamePlayerOwner: 장면 전체에서 발견");
                     return anywhere;
                 }
             }
             catch (Exception ex)
             {
-                Log.LogWarning("[RaidArmorRepair] GamePlayerOwner FindObjectOfType 실패, 진행률 패널 비활성화: " + ex.Message);
+                Log.LogWarning("[RaidArmorRepair] GamePlayerOwner 장면 검색 실패, 진행률 패널 비활성화: " + ex.Message);
             }
 
             return null;

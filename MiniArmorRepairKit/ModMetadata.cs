@@ -11,8 +11,8 @@ public record ModMetadata : IModMetadata
     public string ModGuid { get; init; } = "com.pineapplelover.miniarmorrepairkit";
     public string Name { get; init; } = "MiniArmorRepairKit";
     public string Author { get; init; } = "PineappleLover";
-    public SemanticVersioning.Version Version { get; init; } = new("1.2.0");
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.5");
+    public SemanticVersioning.Version Version { get; init; } = new("2.0.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
     public string License { get; init; } = "MIT";
     public bool HasPrepatcher { get; init; }
 

@@ -35,7 +35,7 @@ namespace RaidArmorRepair
             }
 
             Player mainPlayer = Singleton<GameWorld>.Instance.MainPlayer;
-            return mainPlayer != null && ReferenceEquals(mainPlayer.HandsController, controller);
+            return mainPlayer != null && Il2.Same(mainPlayer.HandsController, controller);
         }
     }
 }

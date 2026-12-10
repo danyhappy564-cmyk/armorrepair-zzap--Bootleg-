@@ -5,8 +5,7 @@
     environment variable.
   -->
   <PropertyGroup>
-    <SptRoot Condition=" '$(SptRoot)' == '' ">E:\SPT 4.1</SptRoot>
-    <SptManaged>$(SptRoot)\EscapeFromTarkov_Data\Managed</SptManaged>
+    <SptRoot Condition=" '$(SptRoot)' == '' ">E:\SPT 5.0</SptRoot>
     <SptBepInEx>$(SptRoot)\BepInEx</SptBepInEx>
     <Nullable>disable</Nullable>
   </PropertyGroup>

@@ -534,7 +534,7 @@ namespace RaidArmorRepair
                 {
                     foreach (Item slotItem in slot.Items)
                     {
-                        ArmorComponent plateArmor = (slotItem as ArmorPlate)?.GetItemComponent<ArmorComponent>();
+                        ArmorComponent plateArmor = Il2.As<ArmorPlate>(slotItem)?.GetItemComponent<ArmorComponent>();
                         if (plateArmor != null)
                         {
                             yield return plateArmor;
@@ -598,7 +598,7 @@ namespace RaidArmorRepair
                 {
                     foreach (Item slotItem in slot.Items)
                     {
-                        if (!(slotItem is ArmorPlate plate))
+                        if (!Il2.Is(slotItem, out ArmorPlate plate))
                         {
                             continue;
                         }
@@ -628,7 +628,7 @@ namespace RaidArmorRepair
             string slotName = slot?.ID != null && ArmorSlotNames.TryGetValue(slot.ID, out string ko) ? ko : slot?.ID ?? "?";
             string holderName = SafeShortName(holderItem);
 
-            return plate is BuiltInInserts
+            return Il2.Is<BuiltInInserts>(plate)
                 ? $"{holderName} {slotName}"
                 : $"{holderName} {slotName}({SafeShortName(plate)})";
         }
@@ -744,7 +744,7 @@ namespace RaidArmorRepair
         /// </summary>
         private static bool KitCanRepair(Item kitItem, Item target)
         {
-            if (target == null || !(kitItem is RepairKit kit))
+            if (target == null || !Il2.Is(kitItem, out RepairKit kit))
             {
                 return true;
             }
@@ -764,7 +764,7 @@ namespace RaidArmorRepair
         /// backpack still counts.</summary>
         private static void CollectAllContainedItems(Item item, List<Item> results)
         {
-            if (!(item is CompoundItem compound))
+            if (!Il2.Is(item, out CompoundItem compound))
             {
                 return;
             }
@@ -796,7 +796,7 @@ namespace RaidArmorRepair
             try
             {
                 // NotificationManagerClass before 4.1 deobfuscated the client.
-                NotificationManager.DisplayMessageNotification(message, 0, 0, null);
+                NotificationManager.DisplayMessageNotification(message, 0, 0, new Il2CppSystem.Nullable<UnityEngine.Color>());
             }
             catch (Exception ex)
             {
