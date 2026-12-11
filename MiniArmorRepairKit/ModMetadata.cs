@@ -3,8 +3,7 @@ using SPTarkov.Server.Core.Models.Spt.Mod;
 namespace MiniArmorRepairKit;
 
 /// <summary>
-/// 4.1 replaced the abstract <c>AbstractModMetadata</c> base with the <c>IModMetadata</c>
-/// interface and added <c>HasPrepatcher</c>.
+/// What the server shows for this mod, and the server versions it loads on.
 /// </summary>
 public record ModMetadata : IModMetadata
 {

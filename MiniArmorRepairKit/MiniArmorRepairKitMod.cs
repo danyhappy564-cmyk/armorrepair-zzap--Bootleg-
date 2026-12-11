@@ -3,6 +3,7 @@ using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
+using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Services.Modding.Custom;
@@ -20,6 +21,7 @@ namespace MiniArmorRepairKit;
 public class MiniArmorRepairKitMod(
     CustomItemService customItemService,
     TemplateTable templates,
+    RagfairConfig ragfairConfig,
     ISptLogger<MiniArmorRepairKitMod> logger) : IOnLoad
 {
     /// <summary>The stock repair kit this is cloned from.</summary>
@@ -65,13 +67,6 @@ public class MiniArmorRepairKitMod(
                 HandbookParentId = HandbookToolsCategory,
                 HandbookPriceRoubles = 42000,
                 FleaPriceRoubles = 42000,
-                OverrideProperties = new TemplateItemProperties
-                {
-                    // One inventory cell, and heavy enough that carrying it costs something.
-                    Width = 1,
-                    Height = 1,
-                    Weight = 5,
-                },
                 Locales = new Dictionary<string, LocaleDetails>
                 {
                     ["en"] = new()
@@ -80,7 +75,7 @@ public class MiniArmorRepairKitMod(
                         ShortName = "FRK",
                         Description = "A stripped-down repair kit that fits a special slot. Repairs armour in raid, at the cost of its maximum durability.",
                     },
-                    ["ko"] = new()
+                    ["kr"] = new()
                     {
                         Name = "야전 수리 키트",
                         ShortName = "야전킷",
@@ -94,6 +89,17 @@ public class MiniArmorRepairKitMod(
                 logger.Error($"[MiniArmorRepairKit] could not create the Field Repair Kit: {string.Join("; ", result.Errors)}");
                 return Task.CompletedTask;
             }
+
+            // Set on the finished copy, not through OverrideProperties: the server copies every value of that object, so
+            // the ones left unset (stack size, flea sale, examined) would arrive as 0 or false.
+            var kit = templates.Items[NewItemId].Properties!;
+            // One inventory cell, and heavy enough that carrying it costs something.
+            kit.Width = 1;
+            kit.Height = 1;
+            kit.Weight = 5;
+
+            // The server works flea prices out as handbook price x 1.5; factor 1 keeps the kit at the price set above.
+            ragfairConfig.Dynamic.GenerateBaseFleaPrices.ItemTplMultiplierOverride[NewItemId] = 1;
 
             int slots = AllowInSpecialSlots();
             logger.Success($"[MiniArmorRepairKit] Field Repair Kit registered ({NewItemId}), allowed in {slots} special slot(s)");

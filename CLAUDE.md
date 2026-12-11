@@ -41,20 +41,13 @@ as they are — this rule covers the owner's own commits only.
 
 # SPT modding
 
-- Target **SPT 4.1.5**. The local install is at `E:\SPT 4.1`; builds take `SptRoot` as an
-  override rather than hardcoding paths.
-- SPT 4.1 deobfuscated the EFT client, so 4.0 mods reference names that no longer exist.
-  The wiki's `Class_Name_Mappings.md` covers types only — **members have no published
-  table** and have to be matched by hand.
-- **Compiling is not proof that a patch binds.** Verify against the real 4.1.5
-  `Assembly-CSharp.dll`: the member exists, is unambiguous (an overload the 4.0
-  obfuscation kept separate can collapse into two same-named methods and throw
-  `AmbiguousMatchException`), and is reachable with the exact `BindingFlags` the mod
-  passes — 4.1 made several previously-private fields public, so a `NonPublic`-only
-  lookup returns `null` with no error and the feature dies silently.
+- Target **SPT 5.0** (IL2CPP client, .NET 10 server). Builds restore the game and server
+  references from NuGet (`nuget.config`, `Spt50/`), so no game install or path is needed.
+- **Compiling is not proof that a patch works.** The client is native code: small getters can
+  be inlined into their callers, several methods can share one native body, and some Unity
+  functions are stripped from the game build. Check the native call before patching.
 - Two server-side traps that compile clean and fail at runtime:
-  - `[Injectable]` changed its default lifetime from `Scoped` (4.0) to `Transient`
-    (4.1). Anything carrying state between load phases needs
+  - `[Injectable]` changed its default lifetime from `Scoped` to `Transient`. Anything carrying state between load phases needs
     `[Injectable(InjectionType.Singleton)]` spelled out.
   - Methods that became `async` cannot take a plain Harmony postfix — it runs when the
     `Task` is returned, not when the work finishes. Replace the returned `Task` with one
