@@ -13,10 +13,13 @@ namespace RaidArmorRepair
     /// player's own controller. Before 1.4.0 it was not: while the player held the repair key,
     /// every bot on the map had its trigger presses swallowed too.
     /// </remarks>
-    [HarmonyPatch(typeof(Player.FirearmController), nameof(Player.FirearmController.SetTriggerPressed))]
-    internal static class BlockTriggerWhileRepairingPatch
+    // SPT 5.0: patches go through ModulePatch (mods that patch with [HarmonyPatch]/PatchAll get disabled, SPT0014)
+    internal class BlockTriggerWhileRepairingPatch : ModulePatch
     {
-        [HarmonyPrefix]
+        protected override System.Reflection.MethodBase GetTargetMethod() =>
+            AccessTools.Method(typeof(Player.FirearmController), nameof(Player.FirearmController.SetTriggerPressed));
+
+        [PatchPrefix]
         private static bool Prefix(Player.FirearmController __instance, bool pressed)
         {
             if (!RepairService.IsRepairing || !pressed)

@@ -207,7 +207,7 @@ namespace RaidArmorRepair
 
             Log.LogInfo("Raid Armor Repair loaded.");
 
-            new Harmony("com.pineapplelover.raidarmorrepair").PatchAll();
+            new BlockTriggerWhileRepairingPatch().Enable();
             PluginRunner.Start(this, update: Update);
         }
 
