@@ -27,6 +27,8 @@
 
 **현재 기준 SPT 5.0**
 
+SPT 4.1을 쓰시면 [이전 판(1.9.0)](https://github.com/danyhappy564-cmyk/armorrepair-zzap--Bootleg-/releases/tag/1.9.0)을 받으십시오. 소스는 [`4.1` 브랜치](https://github.com/danyhappy564-cmyk/armorrepair-zzap--Bootleg-/tree/refs/heads/4.1)에 있습니다.
+
 > 원작: **파인애플애호가 (PineappleLover)**, [원본 글](https://arca.live/b/tarkovspt/179689279). 이 저장소는 원작이 아니라 이식판입니다.
 
 ## 쓰는 법

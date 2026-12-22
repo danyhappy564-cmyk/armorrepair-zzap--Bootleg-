@@ -27,6 +27,8 @@ The full changelog (10 entries) is in the [`changelog/`](changelog/) folder, 10 
 
 **Current target: SPT 5.0**
 
+On SPT 4.1, use the [previous release (1.9.0)](https://github.com/danyhappy564-cmyk/armorrepair-zzap--Bootleg-/releases/tag/1.9.0). Its source is on the [`4.1` branch](https://github.com/danyhappy564-cmyk/armorrepair-zzap--Bootleg-/tree/refs/heads/4.1).
+
 > Original: **PineappleLover (파인애플애호가)**, [original post](https://arca.live/b/tarkovspt/179689279). This repository is a port, not the original.
 
 ## How to use
